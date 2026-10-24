@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { lessen } from './data/provinces'
+import { lessen, stippen } from './data/lessen'
 import { useMobiel } from './hooks/useMobiel'
 import LesPage from './components/LesPage'
 import KalibratieTool from './components/KalibratieTool'
@@ -7,7 +7,6 @@ import KalibratieTool from './components/KalibratieTool'
 function LesKaart({ les, onClick }) {
   const [hover, setHover] = useState(false)
   const mobiel = useMobiel()
-  const steden = les.plaatsen.filter(p => p.type === 'stad')
 
   return (
     <div
@@ -41,7 +40,7 @@ function LesKaart({ les, onClick }) {
           fontWeight: 900, fontSize: 16,
           boxShadow: '0 2px 6px rgba(0,0,0,0.2)'
         }}>
-          {les.id}
+          {les.nummer}
         </div>
       </div>
       <div style={{ padding: mobiel ? '8px 10px' : '12px 14px' }}>
@@ -49,7 +48,7 @@ function LesKaart({ les, onClick }) {
           {les.titel}
         </div>
         <div style={{ fontSize: 11, color: '#666' }}>
-          {steden.length} plaatsen
+          {stippen(les).length} plaatsen
         </div>
         {!mobiel && (
           <div style={{ marginTop: 10, display: 'flex', gap: 6 }}>
@@ -79,13 +78,13 @@ function HomeScherm({ onLesKlik, onKalibratie }) {
           <span style={{ fontSize: 28 }}>🗺️</span>
           <div style={{ textAlign: 'left' }}>
             <div style={{ fontSize: 11, opacity: 0.8, letterSpacing: 2, textTransform: 'uppercase' }}>
-              Huiswerkboek Groep 6
+              Huiswerkboek Groep 6 en 7
             </div>
             <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: 1 }}>Topografie</div>
           </div>
         </div>
         <div style={{ fontSize: 14, opacity: 0.8 }}>
-          Geobas-methode · 9 lessen · Interactief oefenen
+          Geobas-methode · {lessen.length} lessen · Interactief oefenen
         </div>
         <button onClick={onKalibratie} style={{
           marginTop: 10, padding: '5px 14px', background: 'rgba(255,255,255,0.15)',
@@ -96,18 +95,22 @@ function HomeScherm({ onLesKlik, onKalibratie }) {
         </button>
       </div>
       <div style={{ padding: mobiel ? '16px 10px' : '24px 20px', maxWidth: 900, margin: '0 auto' }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: '#1a237e', marginBottom: 16 }}>
-          Kies een les om te beginnen:
-        </div>
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: mobiel ? '1fr 1fr' : 'repeat(auto-fill, minmax(240px, 1fr))',
-          gap: mobiel ? 10 : 16
-        }}>
-          {lessen.map(les => (
-            <LesKaart key={les.id} les={les} onClick={() => onLesKlik(les)} />
-          ))}
-        </div>
+        {[6, 7].map(groep => (
+          <section key={groep} style={{ marginBottom: 28 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 700, color: '#1a237e', margin: '0 0 16px' }}>
+              Groep {groep} — kies een les:
+            </h2>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: mobiel ? '1fr 1fr' : 'repeat(auto-fill, minmax(240px, 1fr))',
+              gap: mobiel ? 10 : 16
+            }}>
+              {lessen.filter(l => l.groep === groep).map(les => (
+                <LesKaart key={les.id} les={les} onClick={() => onLesKlik(les)} />
+              ))}
+            </div>
+          </section>
+        ))}
       </div>
     </div>
   )

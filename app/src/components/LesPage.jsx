@@ -6,6 +6,7 @@ import WeetjesPanel from './WeetjesPanel'
 import BewerkenTab from './BewerkenTab'
 import MentimeterQuiz from './MentimeterQuiz'
 import { useMobiel } from '../hooks/useMobiel'
+import { stippen } from '../data/lessen'
 
 export default function LesPage({ les, onTerug }) {
   const [modus, setModus] = useState('studeren') // 'studeren' | 'oefenen' | 'weetjes'
@@ -13,7 +14,7 @@ export default function LesPage({ les, onTerug }) {
   const [goedBeantwoord, setGoedBeantwoord] = useState(new Set())
   const mobiel = useMobiel()
 
-  const steden = les.plaatsen.filter(p => p.type === 'stad')
+  const steden = stippen(les)
 
   const handlePlaatsKlik = (plaats) => {
     if (modus === 'oefenen') setAangeklikte(plaats)
@@ -24,9 +25,11 @@ export default function LesPage({ les, onTerug }) {
     setAangeklikte(null)
   }
 
-  const TABS = mobiel
+  const TABS = (mobiel
     ? [['studeren','📖'],['oefenen','✏️'],['quiz','🎮'],['weetjes','💡'],['bewerken','🔧']]
     : [['studeren','📖 Bestuderen'],['oefenen','✏️ Oefenen'],['quiz','🎮 Quiz'],['weetjes','💡 Weetjes'],['bewerken','🔧 Bewerken']]
+  // Bewerken exporteert naar generate_maps.py en werkt dus alleen voor groep 6
+  ).filter(([m]) => m !== 'bewerken' || les.groep === 6)
 
   return (
     <div style={{ minHeight: '100vh', background: '#f0f2ff', fontFamily: 'Arial, sans-serif' }}>
@@ -45,7 +48,7 @@ export default function LesPage({ les, onTerug }) {
           ← Terug
         </button>
         <div style={{ fontWeight: 700, fontSize: 18 }}>
-          Les {les.id}: {les.titel}
+          Groep {les.groep} · Les {les.nummer}: {les.titel}
         </div>
 
         {/* Tabbladen */}
@@ -103,7 +106,7 @@ export default function LesPage({ les, onTerug }) {
 
             <div style={{
               display: 'grid',
-              gridTemplateColumns: (modus === 'oefenen' && !mobiel) ? '1fr 360px' : '1fr',
+              gridTemplateColumns: (modus === 'oefenen' && !mobiel) ? 'minmax(0, 1fr) 360px' : 'minmax(0, 1fr)',
               gap: mobiel ? 10 : 20,
               alignItems: 'start'
             }}>

@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { lessen } from '../data/provinces'
+import { lessen } from '../data/lessen'
 
 export default function KalibratieTool() {
   const [activeLesId, setActiveLesId] = useState(1)
@@ -84,7 +84,7 @@ export default function KalibratieTool() {
                   background: activeLesId === l.id ? l.kleur : 'rgba(255,255,255,0.1)',
                   fontSize: 13, display: 'flex', justifyContent: 'space-between', alignItems: 'center'
                 }}>
-                <span>{l.id}. {l.titel}</span>
+                <span>G{l.groep}-{l.nummer}. {l.titel}</span>
                 <span style={{ fontSize: 11, opacity: 0.8 }}>{ingst}/{st.length}</span>
               </div>
             )

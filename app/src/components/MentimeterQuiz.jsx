@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { lessen } from '../data/provinces'
+import { lessen, stippen } from '../data/lessen'
 import { useMobiel } from '../hooks/useMobiel'
 
 const TIMER_SEC = 15
@@ -26,55 +26,71 @@ const OPTIE_STIJL = [
 
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5) }
 
+// 3 foute antwoorden uit `pool` (namen), nooit het goede antwoord zelf
+const fouteOpties = (juist, pool) => shuffle([...new Set(pool)].filter(n => n !== juist)).slice(0, 3)
+
 function genereerVragen(les) {
   const steden = les.plaatsen.filter(p => p.type === 'stad')
-  const alleAndereSteden = lessen
-    .filter(l => l.id !== les.id)
-    .flatMap(l => l.plaatsen.filter(p => p.type === 'stad'))
+  const landen = les.plaatsen.filter(p => p.type === 'land')
+  // Foute antwoorden alleen uit dezelfde groep: geen Zwolle bij een vraag over Europa
+  const groepsLessen = lessen.filter(l => l.groep === les.groep)
+  const namen = (type, lijst = groepsLessen) =>
+    lijst.flatMap(l => l.plaatsen.filter(p => p.type === type).map(p => p.naam))
+  const alleAndereSteden = namen('stad', groepsLessen.filter(l => l.id !== les.id))
 
   const vragen = []
 
-  // Type 1: kaart-vraag — welke stad is de gemarkeerde stip?
-  shuffle(steden).slice(0, 6).forEach(stad => {
-    const fouten = shuffle(alleAndereSteden).slice(0, 3).map(s => s.naam)
+  // Type 1: kaart-vraag — welke stad/welk land is de gemarkeerde stip?
+  ;[...shuffle(steden).slice(0, landen.length ? 4 : 6), ...shuffle(landen).slice(0, 4)].forEach(plaats => {
     vragen.push({
       type: 'kaart',
-      vraag: 'Welke stad is de gemarkeerde stip?',
-      juist: stad.naam,
-      opties: shuffle([stad.naam, ...fouten]),
-      plaats: stad,
+      vraag: plaats.type === 'land' ? 'Welk land is gemarkeerd?' : 'Welke stad is de gemarkeerde stip?',
+      juist: plaats.naam,
+      opties: shuffle([plaats.naam, ...fouteOpties(plaats.naam, namen(plaats.type))]),
+      plaats,
     })
   })
 
-  // Type 2: welke hoort bij deze provincie?
-  shuffle(steden).slice(0, 4).forEach(juist => {
-    const fouten = shuffle(alleAndereSteden).slice(0, 3).map(s => s.naam)
-    vragen.push({
-      type: 'keuze',
-      vraag: `Welke stad ligt in ${les.titel}?`,
-      juist: juist.naam,
-      opties: shuffle([juist.naam, ...fouten]),
+  // Type 2: welke hoort bij deze provincie? (alleen groep 6: een les = provincie)
+  if (alleAndereSteden.length >= 3) {
+    shuffle(steden).slice(0, 4).forEach(juist => {
+      vragen.push({
+        type: 'keuze',
+        vraag: `Welke stad ligt in ${les.titel}?`,
+        juist: juist.naam,
+        opties: shuffle([juist.naam, ...fouteOpties(juist.naam, alleAndereSteden)]),
+      })
     })
-  })
+  }
 
   // Type 3: hoofdstad van de provincie (alleen als we het zeker weten)
   const hoofdstad = HOOFDSTEDEN[les.titel]
   if (hoofdstad && steden.some(s => s.naam === hoofdstad)) {
-    const fouten = shuffle(alleAndereSteden).slice(0, 3).map(s => s.naam)
     vragen.push({
       type: 'keuze',
       vraag: `Wat is de hoofdstad van ${les.titel}?`,
       juist: hoofdstad,
-      opties: shuffle([hoofdstad, ...fouten]),
+      opties: shuffle([hoofdstad, ...fouteOpties(hoofdstad, alleAndereSteden)]),
     })
   }
+
+  // Type 4: hoofdsteden van landen (groep 7)
+  const hoofdsteden = steden.filter(s => s.land)
+  shuffle(hoofdsteden).slice(0, 4).forEach(stad => {
+    vragen.push({
+      type: 'keuze',
+      vraag: `Wat is de hoofdstad van ${stad.land}?`,
+      juist: stad.naam,
+      opties: shuffle([stad.naam, ...fouteOpties(stad.naam, hoofdsteden.map(h => h.naam))]),
+    })
+  })
 
   return shuffle(vragen).slice(0, MAX_VRAGEN)
 }
 
 // ── Mini-kaart met één gemarkeerde stip ──────────────────────────────────────
 function MiniKaart({ les, plaats, beantwoord }) {
-  const steden = les.plaatsen.filter(p => p.type === 'stad' || p.type === 'eiland')
+  const steden = stippen(les)
   return (
     <div style={{ position: 'relative', maxWidth: 420, margin: '0 auto', borderRadius: 8, overflow: 'hidden', border: '3px solid rgba(255,255,255,0.3)' }}>
       <img src={les.afbeeldingBlanco} alt="kaart" style={{ width: '100%', display: 'block' }} draggable={false} />
@@ -88,7 +104,7 @@ function MiniKaart({ les, plaats, beantwoord }) {
             <div style={{
               width: isGevraagd ? 18 : 7,
               height: isGevraagd ? 18 : 7,
-              borderRadius: '50%',
+              borderRadius: p.type === 'land' ? 3 : '50%',
               background: isGevraagd ? '#FFD600' : 'rgba(200,200,200,0.5)',
               border: isGevraagd ? '3px solid white' : '1px solid rgba(255,255,255,0.4)',
               boxShadow: isGevraagd ? '0 0 0 4px rgba(255,214,0,0.4), 0 2px 8px rgba(0,0,0,0.5)' : 'none',

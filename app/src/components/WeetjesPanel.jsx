@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { weetjesPerLes } from '../data/weetjes'
+import { stippen } from '../data/lessen'
 
 export default function WeetjesPanel({ les }) {
   const [zoek, setZoek] = useState('')
   const [actief, setActief] = useState(null)
 
   const weetjes = weetjesPerLes[les.id] || {}
-  const steden  = les.plaatsen.filter(p => p.type === 'stad')
+  const steden  = stippen(les)
 
   const gefilterd = steden.filter(p =>
     weetjes[p.naam] &&

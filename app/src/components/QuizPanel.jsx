@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react'
 
+import { stippen } from '../data/lessen'
+
 function shuffle(arr) {
   return [...arr].sort(() => Math.random() - 0.5)
 }
+
+// Hoofdletters, accenten (België = Belgie) en toevoegingen als "(stad)" tellen niet mee
+const normaliseer = (s) => s.replace(/\(.*?\)/g, '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase()
 
 export default function QuizPanel({ les, aangeklikte, onReset }) {
   const [invoer, setInvoer] = useState('')
@@ -12,7 +17,7 @@ export default function QuizPanel({ les, aangeklikte, onReset }) {
   const [opties, setOpties] = useState([])
   const [quizType, setQuizType] = useState('typen') // 'typen' | 'keuze'
 
-  const steden = les.plaatsen.filter(p => p.type === 'stad')
+  const steden = stippen(les)
 
   useEffect(() => {
     if (aangeklikte) {
@@ -22,7 +27,7 @@ export default function QuizPanel({ les, aangeklikte, onReset }) {
       setHint(false)
 
       // Genereer 4 opties voor multiple choice
-      const overige = steden.filter(s => s.naam !== aangeklikte.naam)
+      const overige = steden.filter(s => s.naam !== aangeklikte.naam && s.type === aangeklikte.type)
       const willekeurig = shuffle(overige).slice(0, 3)
       setOpties(shuffle([aangeklikte, ...willekeurig]))
     }
@@ -37,13 +42,13 @@ export default function QuizPanel({ les, aangeklikte, onReset }) {
       }}>
         <div style={{ fontSize: 32, marginBottom: 8 }}>👆</div>
         <p style={{ margin: 0, fontWeight: 600 }}>Klik op een stip op de kaart</p>
-        <p style={{ margin: '4px 0 0', fontSize: 13 }}>Raad de naam van de stad!</p>
+        <p style={{ margin: '4px 0 0', fontSize: 13 }}>Raad de naam van de plaats!</p>
       </div>
     )
   }
 
   const controleer = (antwoord) => {
-    const goed = antwoord.trim().toLowerCase() === aangeklikte.naam.toLowerCase()
+    const goed = normaliseer(antwoord) === normaliseer(aangeklikte.naam)
     if (goed) {
       setStatus('goed')
     } else {
@@ -84,7 +89,7 @@ export default function QuizPanel({ les, aangeklikte, onReset }) {
         borderRadius: 10, padding: '14px 18px', marginBottom: 12,
         fontSize: 15, fontWeight: 600
       }}>
-        Welke plaats is dit?
+        {aangeklikte.type === 'land' ? 'Welk land is dit?' : 'Welke plaats is dit?'}
         <div style={{ fontSize: 12, fontWeight: 400, marginTop: 4, opacity: 0.8 }}>
           Klik op een stip op de kaart en typ de naam
         </div>
@@ -109,7 +114,7 @@ export default function QuizPanel({ les, aangeklikte, onReset }) {
               autoFocus
               value={invoer}
               onChange={e => setInvoer(e.target.value)}
-              placeholder="Typ de naam van de stad..."
+              placeholder="Typ de naam..."
               style={{
                 width: '100%', padding: '10px 12px', fontSize: 15,
                 border: `2px solid ${status === 'fout' ? '#F44336' : '#9FA8DA'}`,
@@ -161,7 +166,7 @@ export default function QuizPanel({ les, aangeklikte, onReset }) {
             color: 'white', border: 'none', borderRadius: 8, fontSize: 14,
             fontWeight: 700, cursor: 'pointer'
           }}>
-            Volgende stad →
+            Volgende →
           </button>
         </div>
       )}

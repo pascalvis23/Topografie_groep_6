@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useMobiel } from '../hooks/useMobiel'
+import { stippen } from '../data/lessen'
 
 const typeKleur = {
   stad:   '#d32f2f',
   water:  '#1565C0',
   streek: '#2e7d32',
   eiland: '#6a1b9a',
+  land:   '#EF6C00',
 }
 
 export default function MapView({ les, modus, onPlaatsKlik, actiefPlaats }) {
@@ -16,7 +18,8 @@ export default function MapView({ les, modus, onPlaatsKlik, actiefPlaats }) {
     ? les.afbeeldingNamen
     : les.afbeeldingBlanco
 
-  const steden = les.plaatsen.filter(p => p.type === 'stad' || p.type === 'eiland')
+  // Landnamen staan al op de kaart met namen; landvakjes alleen bij oefenen
+  const steden = stippen(les).filter(p => p.type !== 'land' || modus !== 'studeren')
 
   return (
     <div style={{ position: 'relative', display: 'inline-block', width: '100%', maxWidth: 900 }}>
@@ -30,17 +33,18 @@ export default function MapView({ les, modus, onPlaatsKlik, actiefPlaats }) {
         <span style={{
           background: 'white', color: '#1a237e',
           borderRadius: 4, padding: '2px 8px', fontWeight: 900, fontSize: 16
-        }}>{les.id}</span>
+        }}>{les.nummer}</span>
         <span>{modus === 'studeren' ? 'Topografiekaart met namen' : 'Topografiekaart'}</span>
         <span style={{ marginLeft: 'auto', fontSize: 13, fontWeight: 400 }}>{les.titel}</span>
       </div>
 
-      {/* Kaart */}
+      {/* Kaart — de Europakaart is op telefoonbreedte te druk om stippen aan te tikken,
+          dus die wordt breder dan het scherm en kun je opzij schuiven */}
       <div style={{
-        position: 'relative',
         border: '2px solid #1a237e', borderTop: 'none',
-        borderRadius: '0 0 8px 8px', overflow: 'hidden', background: '#fff'
+        borderRadius: '0 0 8px 8px', overflowX: 'auto', overflowY: 'hidden', background: '#fff'
       }}>
+      <div style={{ position: 'relative', minWidth: mobiel && les.groep === 7 ? 720 : undefined }}>
         <img
           src={afbeelding}
           alt={`Kaart van ${les.titel}`}
@@ -92,7 +96,7 @@ export default function MapView({ les, modus, onPlaatsKlik, actiefPlaats }) {
                 width: dotSize,
                 height: dotSize,
                 background: dotKleur,
-                borderRadius: '50%',
+                borderRadius: plaats.type === 'land' ? 3 : '50%',
                 border: `2px solid ${modus === 'studeren' ? 'rgba(255,255,255,0.9)' : 'white'}`,
                 boxShadow: isHover || isActief
                   ? `0 0 0 3px ${dotKleur}66, 0 2px 6px rgba(0,0,0,0.4)`
@@ -133,6 +137,7 @@ export default function MapView({ les, modus, onPlaatsKlik, actiefPlaats }) {
             </div>
           )
         })}
+      </div>
       </div>
 
       {/* Legenda (alleen studiemodus) */}

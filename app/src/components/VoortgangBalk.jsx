@@ -18,7 +18,7 @@ export default function VoortgangBalk({ les, goed, totaal }) {
       </div>
       {pct === 100 && (
         <div style={{ textAlign: 'center', marginTop: 8, fontSize: 22 }}>
-          🏆 Alle steden goed! Geweldig!
+          🏆 Alles goed! Geweldig!
         </div>
       )}
     </div>
