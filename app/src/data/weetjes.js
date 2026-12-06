@@ -215,4 +215,54 @@ export const weetjesPerLes = {
     "Mallorca":   { emoji: "🏖️", feit: "Mallorca is het grootste eiland van Spanje in de Middellandse Zee. Elk jaar gaan er miljoenen toeristen op vakantie." },
     "Corsica":    { emoji: "🏝️", feit: "Op het Franse eiland Corsica werd Napoleon geboren, de keizer die ooit ook over Nederland heerste." },
   },
+
+  704: { // Groep 7 — Duitsland
+    "Berlijn":    { emoji: "🧱", feit: "Dwars door Berlijn stond tot 1989 een muur die de stad in tweeën deelde. Mensen uit Oost-Berlijn mochten niet naar het westen." },
+    "Hamburg":    { emoji: "🚢", feit: "Hamburg ligt aan de Elbe en heeft de grootste haven van Duitsland. De stad heeft meer bruggen dan Amsterdam en Venetië samen." },
+    "Keulen":     { emoji: "⛪", feit: "De Dom van Keulen is een van de grootste kerken ter wereld. Er is ruim 600 jaar over gedaan om hem af te bouwen." },
+    "München":    { emoji: "🥨", feit: "München is de hoofdstad van Beieren. Elk najaar komen miljoenen mensen naar het Oktoberfest." },
+    "Aken":       { emoji: "👑", feit: "Aken ligt vlak bij de grens met Nederland en België. Keizer Karel de Grote woonde hier en ligt begraven in de Dom van Aken." },
+    "Ruhrgebied": { emoji: "⛏️", feit: "In het Ruhrgebied werd vroeger heel veel steenkool uit de grond gehaald. Er wonen meer dan 5 miljoen mensen dicht bij elkaar." },
+    "Zwarte Woud":{ emoji: "🕰️", feit: "Het Zwarte Woud is een groot bosgebied in het zuidwesten. Hier komt de koekoeksklok vandaan." },
+  },
+
+  705: { // Groep 7 — Verenigd Koninkrijk en Ierland
+    "Londen":     { emoji: "💂", feit: "Londen is de hoofdstad van het Verenigd Koninkrijk. De koning woont in Buckingham Palace en de metro heet 'the Tube'." },
+    "Edinburgh":  { emoji: "🏰", feit: "Edinburgh is de hoofdstad van Schotland. Het kasteel staat bovenop een oude vulkaan midden in de stad." },
+    "Liverpool":  { emoji: "🎸", feit: "In Liverpool begon de beroemde band The Beatles. De stad is ook bekend om zijn haven en voetbalclub." },
+    "Dublin":     { emoji: "☘️", feit: "Dublin is de hoofdstad van Ierland. Op 17 maart vieren de Ieren Saint Patrick's Day: dan is alles groen." },
+    "Schotland":  { emoji: "🦄", feit: "Het nationale dier van Schotland is de eenhoorn! In het meer Loch Ness zou volgens de legende een monster wonen." },
+    "Wales":      { emoji: "🐉", feit: "Op de vlag van Wales staat een rode draak. Veel mensen spreken er naast Engels ook Welsh." },
+    "Theems":     { emoji: "🌉", feit: "De Theems stroomt dwars door Londen. Over de rivier ligt de beroemde Tower Bridge, die open kan voor schepen." },
+  },
+
+  706: { // Groep 7 — Midden-Europa en Italië
+    "Rome":       { emoji: "🏛️", feit: "In Rome staat het Colosseum, waar 2000 jaar geleden gladiatoren vochten. Midden in Rome ligt ook het kleinste land ter wereld: Vaticaanstad." },
+    "Venetië":    { emoji: "🛶", feit: "Venetië is gebouwd op meer dan 100 eilandjes. Er rijden geen auto's: je gaat er met de boot of te voet." },
+    "Wenen":      { emoji: "🎼", feit: "Wenen is de hoofdstad van Oostenrijk en de stad van de muziek: Mozart en Beethoven woonden en werkten er." },
+    "Budapest":   { emoji: "♨️", feit: "Budapest bestond vroeger uit twee steden, Buda en Pest, aan weerszijden van de Donau. Er zijn veel warmwaterbaden." },
+    "Mont Blanc": { emoji: "🏔️", feit: "De Mont Blanc is met ongeveer 4800 meter de hoogste berg van de Alpen. Er ligt het hele jaar sneeuw." },
+    "Genève":     { emoji: "🕊️", feit: "In Genève zitten veel internationale organisaties, zoals het Rode Kruis. In het meer spuit een fontein water 140 meter hoog." },
+    "Donau":      { emoji: "🌊", feit: "De Donau stroomt door 10 landen, meer dan welke rivier ook ter wereld. Hij eindigt in de Zwarte Zee." },
+  },
+
+  708: { // Groep 7 — Noord-Europa
+    "Hammerfest": { emoji: "🌞", feit: "In Hammerfest gaat de zon in de zomer ruim twee maanden niet onder. In de winter komt hij juist wekenlang niet op." },
+    "Kiruna":     { emoji: "⛏️", feit: "Kiruna heeft een enorme ijzermijn. De grond zakt zo ver weg dat de hele stad een paar kilometer wordt verhuisd!" },
+    "Lapland":    { emoji: "🦌", feit: "In Lapland wonen de Samen, die al eeuwen met rendieren leven. Volgens de verhalen woont de Kerstman hier." },
+    "Kopenhagen": { emoji: "🧜‍♀️", feit: "In Kopenhagen zit het beeldje van de Kleine Zeemeermin. LEGO komt ook uit Denemarken." },
+    "Sont":       { emoji: "🌉", feit: "Over de Sont ligt een brug-tunnel van Kopenhagen naar Malmö. Zo kun je met de trein van Denemarken naar Zweden." },
+    "Helsinki":   { emoji: "🧖", feit: "Finland heeft meer sauna's dan auto's. In Helsinki springen mensen na de sauna zelfs in het ijskoude zeewater." },
+    "Bergen":     { emoji: "🌧️", feit: "Bergen ligt tussen zeven bergen en het regent er heel vaak. Het is de toegangspoort tot de Noorse fjorden." },
+  },
+
+  709: { // Groep 7 — Zuidoost-Europa
+    "Athene":     { emoji: "🏛️", feit: "In Athene staat op een heuvel de Akropolis met het Parthenon, een tempel van 2500 jaar oud. De Olympische Spelen begonnen in Griekenland." },
+    "Istanbul":   { emoji: "🌉", feit: "Istanbul ligt in twee werelddelen: het ene deel in Europa, het andere in Azië. De Bosporus ligt ertussen." },
+    "Bosporus":   { emoji: "⛴️", feit: "De Bosporus is een smalle zeestraat die de Zwarte Zee met de Middellandse Zee verbindt. Hier begint Azië." },
+    "Kreta":      { emoji: "🐂", feit: "Kreta is het grootste Griekse eiland. Volgens een oude sage woonde hier de Minotaurus, half mens en half stier, in een doolhof." },
+    "Karpaten":   { emoji: "🧛", feit: "In de Karpaten in Roemenië ligt Transsylvanië, bekend van het verhaal over Dracula. Er leven nog wilde beren en wolven." },
+    "Split":      { emoji: "🏯", feit: "In Split woont men midden in een paleis van de Romeinse keizer Diocletianus, dat 1700 jaar oud is." },
+    "Boekarest":  { emoji: "🏢", feit: "In Boekarest staat het Paleis van het Parlement, een van de grootste gebouwen ter wereld." },
+  },
 }

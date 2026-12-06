@@ -26,8 +26,12 @@ const OPTIE_STIJL = [
 
 function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5) }
 
+// Engeland enz. liggen ín het Verenigd Koninkrijk: dan zijn beide antwoorden goed
+const DEELLANDEN = ['Engeland', 'Schotland', 'Wales', 'Noord-Ierland']
+const botst = (a, b) => [a, b].includes('Verenigd Koninkrijk') && [a, b].some(n => DEELLANDEN.includes(n))
+
 // 3 foute antwoorden uit `pool` (namen), nooit het goede antwoord zelf
-const fouteOpties = (juist, pool) => shuffle([...new Set(pool)].filter(n => n !== juist)).slice(0, 3)
+const fouteOpties = (juist, pool) => shuffle([...new Set(pool)].filter(n => n !== juist && !botst(n, juist))).slice(0, 3)
 
 function genereerVragen(les) {
   const steden = les.plaatsen.filter(p => p.type === 'stad')
@@ -41,7 +45,7 @@ function genereerVragen(les) {
   const vragen = []
 
   // Type 1: kaart-vraag — welke stad/welk land is de gemarkeerde stip?
-  ;[...shuffle(steden).slice(0, landen.length ? 4 : 6), ...shuffle(landen).slice(0, 4)].forEach(plaats => {
+  ;[...shuffle(steden).slice(0, 8 - Math.min(landen.length, 4)), ...shuffle(landen).slice(0, 4)].forEach(plaats => {
     vragen.push({
       type: 'kaart',
       vraag: plaats.type === 'land' ? 'Welk land is gemarkeerd?' : 'Welke stad is de gemarkeerde stip?',
@@ -99,12 +103,14 @@ function genereerVragen(les) {
 
   // Type 4: hoofdsteden van landen (groep 7)
   const hoofdsteden = steden.filter(s => s.land)
+  // foute antwoorden uit de hele groep: een les kan maar één hoofdstad hebben
+  const alleHoofdsteden = groepsLessen.flatMap(l => l.plaatsen.filter(p => p.type === 'stad' && p.land).map(p => p.naam))
   shuffle(hoofdsteden).slice(0, 4).forEach(stad => {
     vragen.push({
       type: 'keuze',
       vraag: `Wat is de hoofdstad van ${stad.land}?`,
       juist: stad.naam,
-      opties: shuffle([stad.naam, ...fouteOpties(stad.naam, hoofdsteden.map(h => h.naam))]),
+      opties: shuffle([stad.naam, ...fouteOpties(stad.naam, alleHoofdsteden)]),
     })
   })
 
@@ -265,7 +271,7 @@ export default function MentimeterQuiz({ les }) {
           {les.titel}
         </div>
         <div style={{ fontSize: 14, opacity: 0.7, marginBottom: 32 }}>
-          {MAX_VRAGEN} vragen · {TIMER_SEC} seconden per vraag
+          Tot {MAX_VRAGEN} vragen · {TIMER_SEC} seconden per vraag
         </div>
         <button onClick={startQuiz} style={{
           padding: '16px 48px', background: '#FFD600', color: '#1a237e',
