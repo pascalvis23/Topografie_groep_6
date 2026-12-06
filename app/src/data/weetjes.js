@@ -202,4 +202,17 @@ export const weetjesPerLes = {
     "Tsjechië":            { emoji: "🏯", feit: "In de hoofdstad Praag staat een van de grootste kastelen ter wereld. Het populaire tekenfilmfiguurtje 'het molletje' (Krtek) komt uit Tsjechië." },
     "Oostenrijk":          { emoji: "🎻", feit: "De componist Mozart werd geboren in de Oostenrijkse stad Salzburg. Een groot deel van Oostenrijk ligt in de Alpen, dus veel mensen gaan er op wintersport." },
   },
+
+  703: { // Groep 7 — Frankrijk, Spanje en Portugal
+    "Andorra":    { emoji: "⛷️", feit: "Andorra is een piepklein land hoog in de Pyreneeën, tussen Frankrijk en Spanje. Er is geen vliegveld en geen trein: je komt er alleen met de auto of bus." },
+    "Monaco":     { emoji: "🏎️", feit: "Monaco is na Vaticaanstad het kleinste land van de wereld. Elk jaar racen de Formule 1-auto's er dwars door de straten." },
+    "Lyon":       { emoji: "🎬", feit: "In Lyon lieten de gebroeders Lumière in 1895 een van de allereerste films ter wereld zien." },
+    "Marseille":  { emoji: "⚓", feit: "Marseille is de grootste haven van Frankrijk en een van de oudste steden: Griekse zeelui stichtten haar zo'n 2600 jaar geleden." },
+    "Barcelona":  { emoji: "⛪", feit: "In Barcelona staat de Sagrada Família, een kerk waar al sinds 1882 aan gebouwd wordt. Hij is nog steeds niet helemaal af!" },
+    "Gibraltar":  { emoji: "🐒", feit: "Gibraltar hoort bij het Verenigd Koninkrijk. Op de rots leven wilde apen, de enige van heel Europa." },
+    "Porto":      { emoji: "🌉", feit: "Porto ligt aan de rivier de Douro, met beroemde bruggen en kleurige huisjes. Het land Portugal is naar deze stad genoemd." },
+    "Straatsburg":{ emoji: "🇪🇺", feit: "In Straatsburg staat het Europees Parlement. Daar maken politici uit alle EU-landen samen afspraken." },
+    "Mallorca":   { emoji: "🏖️", feit: "Mallorca is het grootste eiland van Spanje in de Middellandse Zee. Elk jaar gaan er miljoenen toeristen op vakantie." },
+    "Corsica":    { emoji: "🏝️", feit: "Op het Franse eiland Corsica werd Napoleon geboren, de keizer die ooit ook over Nederland heerste." },
+  },
 }

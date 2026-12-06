@@ -83,14 +83,60 @@ LESSEN = [
       ("Wenen", 48.208, 16.373, "Oostenrijk"),
     ],
   },
+  { "id": 703, "nummer": 3, "titel": "Frankrijk, Spanje en Portugal", "kleur": "#26A69A",
+    "bestand": "g7_les3_frankrijk",
+    "extent": (-10.5, 10.5, 35.7, 53.6),
+    "wit": ["België", "Nederland"],   # wit op de kaart, maar geen oefenland
+    "landen": [
+      ("Frankrijk", "Frankrijk", 46.9, 2.2),
+      ("Spanje", "Spanje", 39.2, -4.0),
+      ("Portugal", "Portugal", 39.7, -8.1, 7.5),
+      ("Andorra", "Andorra", 42.55, 1.57, 6),
+      ("Luxemburg", "Luxemburg", 49.95, 6.1, 6),
+    ],
+    "hoofdsteden": [
+      ("Parijs", 48.857, 2.352, "Frankrijk"),
+      ("Madrid", 40.417, -3.704, "Spanje"),
+      ("Lissabon", 38.722, -9.139, "Portugal"),
+      ("Luxemburg (stad)", 49.612, 6.130, "Luxemburg"),
+    ],
+    # steden zonder hoofdstadvraag: (naam, lat, lon)
+    "steden": [
+      ("Brussel", 50.850, 4.352), ("Amsterdam", 52.370, 4.895),
+      ("Lille", 50.629, 3.057), ("Le Havre", 49.494, 0.108), ("Reims", 49.258, 4.032),
+      ("Straatsburg", 48.573, 7.752), ("Dijon", 47.322, 5.041), ("Lyon", 45.764, 4.836),
+      ("Grenoble", 45.188, 5.725), ("Bordeaux", 44.838, -0.579), ("Toulouse", 43.605, 1.444),
+      ("Marseille", 43.296, 5.370), ("Nice", 43.710, 7.262), ("Monaco", 43.738, 7.424),
+      ("Bilbao", 43.263, -2.935), ("Barcelona", 41.385, 2.173), ("Valencia", 39.470, -0.376),
+      ("Malaga", 36.721, -4.421), ("Sevilla", 37.389, -5.984), ("Gibraltar", 36.140, -5.353),
+      ("Porto", 41.150, -8.611),
+    ],
+    "eilanden": [("Corsica", 42.15, 9.10), ("Mallorca", 39.62, 2.95)],
+    "rivieren": ["Seine", "Loire", "Rhône", "Rijn", "Taag"],
+    # labels op de kaart met namen: (naam, lat, lon)
+    "water": [
+      ("Atlantische Oceaan", 45.5, -7.0), ("Middellandse Zee", 38.6, 5.8),
+      ("Noordzee", 53.3, 3.0), ("Het Kanaal", 50.1, -2.3),
+      ("Seine", 49.1, 1.7), ("Loire", 47.55, 0.4), ("Rhône", 44.6, 5.15),
+      ("Rijn", 50.4, 7.95), ("Taag", 39.5, -6.0),
+    ],
+    "streek": [
+      ("Bretagne", 48.15, -3.0), ("Normandië", 49.0, -0.4), ("Elzas", 48.3, 7.2),
+      ("Centraal Massief", 45.3, 2.9), ("Alpen", 45.5, 6.6), ("Pyreneeën", 42.75, -0.4),
+      ("Costa Blanca", 38.3, -1.1),
+    ],
+  },
 ]
+
+with open(os.path.join(BASIS, "europa_rivieren.geojson"), encoding="utf-8") as f:
+    RIVIER_GEOM = {ft["properties"]["naam"]: ft["geometry"] for ft in json.load(f)["features"]}
 
 # Oefenstip op de blanco kaart staat op de labelplek, behalve als het label
 # buiten het land moet (te klein land).
 STIP_ANDERS = {"Luxemburg": (50.1, 6.0)}
 
-# hoofdsteden waarvan het label links van de stip moet (anders overlapt het)
-LABEL_LINKS = {"Luxemburg (stad)", "Amsterdam", "Bern"}
+# steden waarvan het label links van de stip moet (anders overlapt het)
+LABEL_LINKS = {"Luxemburg (stad)", "Amsterdam", "Bern", "Nice", "Lille", "Le Havre", "Lissabon", "Grenoble"}
 
 IMG_B = 9.0   # inch; hoogte volgt uit de verhouding van de uitsnede
 DPI   = 110
@@ -134,14 +180,30 @@ def teken_les(les, met_namen):
     ax.set_aspect("equal"); ax.set_axis_off()
     fig.patch.set_facecolor(ZEE_KLEUR); ax.set_facecolor(ZEE_KLEUR)
 
-    lesland = {land[1] for land in les["landen"]}
+    lesland = {land[1] for land in les["landen"]} | set(les.get("wit", []))
     for naam, geom in LAND_GEOM.items():
         if naam not in lesland:
             teken_land(ax, geom, facecolor=OVERIG_LAND, edgecolor=OVERIG_RAND, linewidth=0.5, zorder=2)
     for naam in lesland:
         teken_land(ax, LAND_GEOM[naam], facecolor="#ffffff", edgecolor=HOOFD_RAND, linewidth=0.9, zorder=3)
 
-    for naam, lat, lon, _ in les["hoofdsteden"]:
+    for naam in les.get("rivieren", []):
+        geom = RIVIER_GEOM[naam]
+        lijnen = [geom["coordinates"]] if geom["type"] == "LineString" else geom["coordinates"]
+        for lijn in lijnen:
+            xs, ys = NAAR_KAART.transform([p[0] for p in lijn], [p[1] for p in lijn])
+            ax.plot(xs, ys, color="#4a90c8", lw=1.1, zorder=4)
+
+    if met_namen:
+        for soort, kleur in (("water", "#1565C0"), ("streek", "#2e7d32"), ("eilanden", "#6a1b9a")):
+            for naam, lat, lon in les.get(soort, []):
+                x, y = NAAR_KAART.transform(lon, lat)
+                ax.text(x, y, naam, fontsize=7.5, fontfamily="Arial", fontstyle="italic", color=kleur,
+                        ha="center", va="center", zorder=8,
+                        path_effects=[pe.withStroke(linewidth=2.5, foreground="white")])
+
+    steden = les["hoofdsteden"] + [(*s, None) for s in les.get("steden", [])]
+    for naam, lat, lon, _ in steden:
         x, y = NAAR_KAART.transform(lon, lat)
         ax.plot(x, y, marker="o", color="#111111", markersize=4.5, zorder=10)
         if met_namen:
@@ -198,6 +260,11 @@ def schrijf_js(regels_per_les):
             x, y = naar_pct(lat, lon, grenzen)
             assert 0 <= x <= 100 and 0 <= y <= 100, naam
             regels.append(f"      {{ naam: {js_str(naam)}, x: {x}, y: {y}, type: \"stad\", land: {js_str(land)} }},")
+        for soort, type_ in (("steden", "stad"), ("eilanden", "eiland"), ("water", "water"), ("streek", "streek")):
+            for naam, lat, lon in les.get(soort, []):
+                x, y = naar_pct(lat, lon, grenzen)
+                assert 0 <= x <= 100 and 0 <= y <= 100, naam
+                regels.append(f"      {{ naam: {js_str(naam)}, x: {x}, y: {y}, type: \"{type_}\" }},")
         for naam, ne, lat, lon, *_ in les["landen"]:
             lat, lon = STIP_ANDERS.get(naam, (lat, lon))
             assert shape(LAND_GEOM[ne]).contains(Point(lon, lat)), f"oefenstip {naam} ligt buiten het land"
@@ -218,6 +285,8 @@ if __name__ == "__main__":
         print(f"Groep 7 les {les['nummer']}: {les['titel']}")
         assert {land[1] for land in les["landen"]} <= LAND_GEOM.keys(), "onbekend land in Natural Earth"
         assert {h[3] for h in les["hoofdsteden"]} <= {l[0] for l in les["landen"]}, "hoofdstad zonder land"
+        namen = [p[0] for k in ("landen", "hoofdsteden", "steden", "eilanden", "water", "streek") for p in les.get(k, [])]
+        assert len(namen) == len(set(namen)), "namen moeten uniek zijn in de app"
         teken_les(les, met_namen=True)
         resultaat.append((les, teken_les(les, met_namen=False)))
     schrijf_js(resultaat)

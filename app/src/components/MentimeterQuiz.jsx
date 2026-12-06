@@ -52,7 +52,7 @@ function genereerVragen(les) {
   })
 
   // Type 2: welke hoort bij deze provincie? (alleen groep 6: een les = provincie)
-  if (alleAndereSteden.length >= 3) {
+  if (les.groep === 6 && alleAndereSteden.length >= 3) {
     shuffle(steden).slice(0, 4).forEach(juist => {
       vragen.push({
         type: 'keuze',
