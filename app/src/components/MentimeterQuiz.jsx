@@ -3,7 +3,7 @@ import { lessen, stippen } from '../data/lessen'
 import { useMobiel } from '../hooks/useMobiel'
 
 const TIMER_SEC = 15
-const MAX_VRAGEN = 10
+const MAX_VRAGEN = 15
 
 const HOOFDSTEDEN = {
   'Overijssel':           'Zwolle',
@@ -51,6 +51,29 @@ function genereerVragen(les) {
     })
   })
 
+  // Type 1b: kaart-vraag voor eilanden, water en streken (alleen als er genoeg foute antwoorden zijn)
+  const KAART_VRAAG = { eiland: 'Welk eiland is gemarkeerd?', water: 'Welk water is gemarkeerd?', streek: 'Welk gebied is gemarkeerd?' }
+  Object.entries(KAART_VRAAG).forEach(([type, vraag]) => {
+    if (new Set(namen(type)).size < 4) return
+    shuffle(les.plaatsen.filter(p => p.type === type)).slice(0, 2).forEach(plaats => {
+      vragen.push({ type: 'kaart', vraag, juist: plaats.naam, plaats,
+        opties: shuffle([plaats.naam, ...fouteOpties(plaats.naam, namen(type))]) })
+    })
+  })
+
+  // Type 1c: in welke provincie ligt deze stad? (groep 6)
+  const andereTitels = groepsLessen.filter(l => l.id !== les.id).map(l => l.titel)
+  if (les.groep === 6 && andereTitels.length >= 3) {
+    shuffle(steden).slice(0, 3).forEach(stad => {
+      vragen.push({
+        type: 'keuze',
+        vraag: `In welke provincie ligt ${stad.naam}?`,
+        juist: les.titel,
+        opties: shuffle([les.titel, ...fouteOpties(les.titel, andereTitels)]),
+      })
+    })
+  }
+
   // Type 2: welke hoort bij deze provincie? (alleen groep 6: een les = provincie)
   if (les.groep === 6 && alleAndereSteden.length >= 3) {
     shuffle(steden).slice(0, 4).forEach(juist => {
@@ -85,12 +108,24 @@ function genereerVragen(les) {
     })
   })
 
+  // Type 5: omgekeerd — van welk land is dit de hoofdstad? (groep 7)
+  const alleLanden = namen('land')
+  shuffle(hoofdsteden).slice(0, 3).forEach(stad => {
+    vragen.push({
+      type: 'keuze',
+      vraag: `${stad.naam.replace(' (stad)', '')} is de hoofdstad van welk land?`,
+      juist: stad.land,
+      opties: shuffle([stad.land, ...fouteOpties(stad.land, alleLanden)]),
+    })
+  })
+
   return shuffle(vragen).slice(0, MAX_VRAGEN)
 }
 
 // ── Mini-kaart met één gemarkeerde stip ──────────────────────────────────────
 function MiniKaart({ les, plaats, beantwoord }) {
-  const steden = stippen(les)
+  // water en streken hebben geen stip; de gevraagde plek moet wel zichtbaar zijn
+  const steden = stippen(les).some(p => p.naam === plaats.naam) ? stippen(les) : [...stippen(les), plaats]
   return (
     <div style={{ position: 'relative', maxWidth: 420, margin: '0 auto', borderRadius: 8, overflow: 'hidden', border: '3px solid rgba(255,255,255,0.3)' }}>
       <img src={les.afbeeldingBlanco} alt="kaart" style={{ width: '100%', display: 'block' }} draggable={false} />
