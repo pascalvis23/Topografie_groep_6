@@ -3,7 +3,7 @@ import { lessen, stippen } from '../data/lessen'
 import { useMobiel } from '../hooks/useMobiel'
 
 const TIMER_SEC = 15
-const MAX_VRAGEN = 15
+const MAX_VRAGEN = 30
 
 const HOOFDSTEDEN = {
   'Overijssel':           'Zwolle',
@@ -45,7 +45,7 @@ function genereerVragen(les) {
   const vragen = []
 
   // Type 1: kaart-vraag — welke stad/welk land is de gemarkeerde stip?
-  ;[...shuffle(steden).slice(0, 8 - Math.min(landen.length, 4)), ...shuffle(landen).slice(0, 4)].forEach(plaats => {
+  ;[...steden, ...landen].forEach(plaats => {
     vragen.push({
       type: 'kaart',
       vraag: plaats.type === 'land' ? 'Welk land is gemarkeerd?' : 'Welke stad is de gemarkeerde stip?',
@@ -59,7 +59,7 @@ function genereerVragen(les) {
   const KAART_VRAAG = { eiland: 'Welk eiland is gemarkeerd?', water: 'Welk water is gemarkeerd?', streek: 'Welk gebied is gemarkeerd?' }
   Object.entries(KAART_VRAAG).forEach(([type, vraag]) => {
     if (new Set(namen(type)).size < 4) return
-    shuffle(les.plaatsen.filter(p => p.type === type)).slice(0, 2).forEach(plaats => {
+    les.plaatsen.filter(p => p.type === type).forEach(plaats => {
       vragen.push({ type: 'kaart', vraag, juist: plaats.naam, plaats,
         opties: shuffle([plaats.naam, ...fouteOpties(plaats.naam, namen(type))]) })
     })
@@ -80,7 +80,7 @@ function genereerVragen(les) {
 
   // Type 2: welke hoort bij deze provincie? (alleen groep 6: een les = provincie)
   if (les.groep === 6 && alleAndereSteden.length >= 3) {
-    shuffle(steden).slice(0, 4).forEach(juist => {
+    shuffle(steden).slice(0, 8).forEach(juist => {
       vragen.push({
         type: 'keuze',
         vraag: `Welke stad ligt in ${les.titel}?`,
@@ -105,7 +105,7 @@ function genereerVragen(les) {
   const hoofdsteden = steden.filter(s => s.land)
   // foute antwoorden uit de hele groep: een les kan maar één hoofdstad hebben
   const alleHoofdsteden = groepsLessen.flatMap(l => l.plaatsen.filter(p => p.type === 'stad' && p.land).map(p => p.naam))
-  shuffle(hoofdsteden).slice(0, 4).forEach(stad => {
+  hoofdsteden.forEach(stad => {
     vragen.push({
       type: 'keuze',
       vraag: `Wat is de hoofdstad van ${stad.land}?`,
@@ -116,7 +116,7 @@ function genereerVragen(les) {
 
   // Type 5: omgekeerd — van welk land is dit de hoofdstad? (groep 7)
   const alleLanden = namen('land')
-  shuffle(hoofdsteden).slice(0, 3).forEach(stad => {
+  hoofdsteden.forEach(stad => {
     vragen.push({
       type: 'keuze',
       vraag: `${stad.naam.replace(' (stad)', '')} is de hoofdstad van welk land?`,
@@ -125,7 +125,9 @@ function genereerVragen(les) {
     })
   })
 
-  return shuffle(vragen).slice(0, MAX_VRAGEN)
+  // een naam kan twee keer op de kaart staan (bijv. een lange rivier): vraag die maar één keer
+  const uniek = new Map(shuffle(vragen).map(v => [`${v.vraag}|${v.juist}`, v]))
+  return [...uniek.values()].slice(0, MAX_VRAGEN)
 }
 
 // ── Mini-kaart met één gemarkeerde stip ──────────────────────────────────────
@@ -271,7 +273,7 @@ export default function MentimeterQuiz({ les }) {
           {les.titel}
         </div>
         <div style={{ fontSize: 14, opacity: 0.7, marginBottom: 32 }}>
-          Tot {MAX_VRAGEN} vragen · {TIMER_SEC} seconden per vraag
+          {MAX_VRAGEN} vragen · {TIMER_SEC} seconden per vraag
         </div>
         <button onClick={startQuiz} style={{
           padding: '16px 48px', background: '#FFD600', color: '#1a237e',
